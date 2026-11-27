@@ -52,8 +52,14 @@ trap cleanup 0
 trap 'cleanup; exit 1' HUP INT TERM
 log_open
 
-cat > "$tmpdir"/base.toml <<-EOF
+cat >"$tmpdir"/keyfile.toml <<-EOF
+	[keys]
+	github = "$GITHUB_TOKEN"
+EOF
+
+cat >"$tmpdir"/base.toml <<-EOF
 	[__config__]
+	keyfile = "$tmpdir/keyfile.toml"
 	oldver = "$tmpdir/oldver"
 	newver = "$tmpdir/newver"
 EOF
@@ -90,6 +96,7 @@ for config in */.nvchecker.toml; do
 		makepkg --printsrcinfo > .SRCINFO
 	'
 
+	version=${version}-1
 	msg=$(printf '%s: v%s\n\nBumping %s from %s to %s on %s branch.' "$pkgbase" \
 		"$version" "$pkgbase" "$pkgver" "$version" "$base")
 	git switch --create "$pr"
